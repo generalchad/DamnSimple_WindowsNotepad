@@ -168,7 +168,7 @@ implementation. Milestones for candidates indicate when to evaluate them.
 
 | ID | Feature | Milestone | DSN status |
 |---|---|---|---|
-| F-09 | New, Open, Save, Save As and close prompts | M1 | Partial. Fix failed Save As. |
+| F-09 | New, Open, Save, Save As and close prompts | M1 | Partial. Safe Save As failure handling implemented (B2); V3 on-screen check pending. |
 | F-10 | Drag a file onto the window | M1 | Partial. Guard unsaved changes and handle multiple files deliberately. |
 | F-11 | Undo, cut, copy, paste and select all | Current | Built |
 | F-12 | Redo, delete command and multiple undo steps | M3 | Candidate. Check native editor behavior first. |

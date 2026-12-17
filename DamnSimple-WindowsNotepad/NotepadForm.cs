@@ -249,9 +249,19 @@ namespace DamnSimple_WindowsNotepad
         {
             if (_isDirty == dirty) return;
             _isDirty = dirty;
+            UpdateWindowTitle();
+        }
 
+        private void UpdateWindowTitle()
+        {
             string baseTitle = _filePath != null ? Path.GetFileName(_filePath) : "Untitled";
-            this.Text = dirty ? $"{baseTitle} - Notepad*" : $"{baseTitle} - Notepad";
+            this.Text = _isDirty ? $"{baseTitle} - Notepad*" : $"{baseTitle} - Notepad";
+        }
+
+        private static SyntaxMode GetSyntaxModeForPath(string path)
+        {
+            string ext = Path.GetExtension(path)?.ToLowerInvariant() ?? string.Empty;
+            return SyntaxModeMap.GetValueOrDefault(ext, SyntaxMode.None);
         }
 
         /// <summary>
@@ -279,8 +289,8 @@ namespace DamnSimple_WindowsNotepad
                 txtContent.Text = string.Empty;
                 _filePath = null;
                 txtContent.CurrentSyntaxMode = SyntaxMode.None; // Reset syntax
-                this.Text = "Untitled - Notepad";
-                SetDirty(false);
+                _isDirty = false;
+                UpdateWindowTitle();
             }
         }
 
@@ -299,41 +309,50 @@ namespace DamnSimple_WindowsNotepad
             }
         }
 
-        private void FileSave()
+        private SaveOutcome FileSave()
         {
             if (_filePath == null)
             {
-                FileSaveAs();
+                return FileSaveAs();
             }
-            else
+
+            var result = DocumentFileSaver.WriteText(_filePath, txtContent.Text);
+            if (result.Outcome == SaveOutcome.Saved)
             {
-                try
-                {
-                    File.WriteAllText(_filePath, txtContent.Text, Encoding.UTF8);
-                    SetDirty(false);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error saving file: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                SetDirty(false);
+                UpdateWindowTitle();
+                return SaveOutcome.Saved;
             }
+
+            MessageBox.Show($"Error saving file: {result.ErrorMessage}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return SaveOutcome.Failed;
         }
 
-        private void FileSaveAs()
+        private SaveOutcome FileSaveAs()
         {
-            using (var sfd = new SaveFileDialog())
+            var result = DocumentFileSaver.SaveAs(txtContent.Text, PromptSaveAsPath);
+            if (result.Outcome == SaveOutcome.Cancelled)
             {
-                sfd.Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
-                if (sfd.ShowDialog() == DialogResult.OK)
-                {
-                    _filePath = sfd.FileName;
-                    this.Text = Path.GetFileName(_filePath) + " - Notepad";
-                    FileSave();
-
-                    // Re-evaluate syntax mode based on new extension
-                    OpenFile(_filePath);
-                }
+                return SaveOutcome.Cancelled;
             }
+
+            if (result.Outcome == SaveOutcome.Failed)
+            {
+                MessageBox.Show($"Error saving file: {result.ErrorMessage}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return SaveOutcome.Failed;
+            }
+
+            _filePath = result.FilePath!;
+            txtContent.CurrentSyntaxMode = GetSyntaxModeForPath(_filePath);
+            _isDirty = false;
+            UpdateWindowTitle();
+            return SaveOutcome.Saved;
+        }
+
+        private string? PromptSaveAsPath()
+        {
+            using var sfd = new SaveFileDialog { Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*" };
+            return sfd.ShowDialog(this) == DialogResult.OK ? sfd.FileName : null;
         }
 
         private void FilePageSetup()
@@ -498,25 +517,23 @@ namespace DamnSimple_WindowsNotepad
         /// <returns><c>true</c> if the operation should continue (file is clean or user chose 'No'); <c>false</c> if the operation should be cancelled.</returns>
         private bool CheckDirty()
         {
-            if (_isDirty)
-            {
-                var result = MessageBox.Show(
-                    $"Do you want to save changes to {(_filePath ?? "Untitled")}?",
-                    "Notepad",
-                    MessageBoxButtons.YesNoCancel,
-                    MessageBoxIcon.Warning);
+            return DocumentFileSaver.ShouldProceedWhenDirty(_isDirty, PromptDirtyChoice, FileSave);
+        }
 
-                if (result == DialogResult.Yes)
-                {
-                    FileSave();
-                    return !_isDirty;
-                }
-                else if (result == DialogResult.Cancel)
-                {
-                    return false;
-                }
-            }
-            return true;
+        private DirtyPromptChoice PromptDirtyChoice()
+        {
+            var result = MessageBox.Show(
+                $"Do you want to save changes to {(_filePath ?? "Untitled")}?",
+                "Notepad",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Warning);
+
+            return result switch
+            {
+                DialogResult.Yes => DirtyPromptChoice.Save,
+                DialogResult.No => DirtyPromptChoice.Discard,
+                _ => DirtyPromptChoice.Cancel
+            };
         }
 
         /// <summary>
@@ -536,8 +553,7 @@ namespace DamnSimple_WindowsNotepad
 
                 // The Metal Analysis: Replaced if/else chain with O(1) dictionary lookup.
                 // This avoids sequential string comparisons and potential branch mispredictions.
-                string ext = Path.GetExtension(path)?.ToLowerInvariant() ?? string.Empty;
-                txtContent.CurrentSyntaxMode = SyntaxModeMap.GetValueOrDefault(ext, SyntaxMode.None);
+                txtContent.CurrentSyntaxMode = GetSyntaxModeForPath(path);
 
                 SetDirty(false);
                 UpdateStatusBar();

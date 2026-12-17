@@ -19,6 +19,7 @@ See [Releasing](RELEASING.md) for the release checklist.
 ### Fixed
 
 - Corrected print preview and restored the Win32 print dialog.
+- Preserved unsaved edits, selection and file identity when Save As is cancelled or fails to write.
 
 The [source history](docs/archive/ROADMAP-progress-log.md) records the
 initial changes. The About label alone does not establish a tagged release.

@@ -46,8 +46,17 @@ namespace DamnSimple_WindowsNotepad
             get => _syntaxMode;
             set
             {
+                bool changed = _syntaxMode != value;
                 _syntaxMode = value;
-                if (_enableSyntaxHighlighting) TriggerSyntaxHighlighting();
+                if (!_enableSyntaxHighlighting) return;
+                if (value == SyntaxMode.None)
+                {
+                    if (changed) ClearFormatting();
+                }
+                else
+                {
+                    TriggerSyntaxHighlighting();
+                }
             }
         }
 
@@ -180,10 +189,16 @@ namespace DamnSimple_WindowsNotepad
             int originalLength = this.SelectionLength;
 
             BeginUpdate();
-            this.SelectAll();
-            this.SelectionColor = _isDarkMode ? Color.White : Color.Black;
-            this.Select(originalIndex, originalLength);
-            EndUpdate();
+            try
+            {
+                this.SelectAll();
+                this.SelectionColor = _isDarkMode ? Color.White : Color.Black;
+            }
+            finally
+            {
+                this.Select(originalIndex, originalLength);
+                EndUpdate();
+            }
         }
 
         private void ApplySyntaxHighlighting()
@@ -195,35 +210,40 @@ namespace DamnSimple_WindowsNotepad
 
             BeginUpdate();
 
-            this.SelectAll();
-            this.SelectionColor = _isDarkMode ? Color.White : Color.Black;
-
-            Color colorString = _isDarkMode ? Color.LightGoldenrodYellow : Color.Maroon;
-            Color colorKey = _isDarkMode ? Color.LightSkyBlue : Color.DarkBlue;
-            Color colorComment = _isDarkMode ? Color.LightGreen : Color.Green;
-            Color colorError = _isDarkMode ? Color.Salmon : Color.Red;
-            Color colorInfo = _isDarkMode ? Color.Cyan : Color.Blue;
-            Color colorWarn = _isDarkMode ? Color.Orange : Color.DarkOrange;
-
-            string text = this.Text;
-
-            if (_syntaxMode == SyntaxMode.Config)
+            try
             {
-                HighlightMatches(text, "\".*?\"", colorString);
-                HighlightMatches(text, @"(#|;|//).*?$", colorComment);
-                HighlightMatches(text, @"^[\w\s\-]+(?=\=|:)", colorKey);
-            }
-            else if (_syntaxMode == SyntaxMode.Logs)
-            {
-                HighlightMatches(text, @"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}", colorKey);
-                HighlightMatches(text, @"\b(ERROR|FATAL|CRITICAL)\b", colorError);
-                HighlightMatches(text, @"\b(WARN|WARNING)\b", colorWarn);
-                HighlightMatches(text, @"\b(INFO|DEBUG|TRACE)\b", colorInfo);
-                HighlightMatches(text, @"([a-zA-Z]:\\|/)[a-zA-Z0-9_./\\]+", colorString);
-            }
+                this.SelectAll();
+                this.SelectionColor = _isDarkMode ? Color.White : Color.Black;
 
-            this.Select(originalIndex, originalLength);
-            EndUpdate();
+                Color colorString = _isDarkMode ? Color.LightGoldenrodYellow : Color.Maroon;
+                Color colorKey = _isDarkMode ? Color.LightSkyBlue : Color.DarkBlue;
+                Color colorComment = _isDarkMode ? Color.LightGreen : Color.Green;
+                Color colorError = _isDarkMode ? Color.Salmon : Color.Red;
+                Color colorInfo = _isDarkMode ? Color.Cyan : Color.Blue;
+                Color colorWarn = _isDarkMode ? Color.Orange : Color.DarkOrange;
+
+                string text = this.Text;
+
+                if (_syntaxMode == SyntaxMode.Config)
+                {
+                    HighlightMatches(text, "\".*?\"", colorString);
+                    HighlightMatches(text, @"(#|;|//).*?$", colorComment);
+                    HighlightMatches(text, @"^[\w\s\-]+(?=\=|:)", colorKey);
+                }
+                else if (_syntaxMode == SyntaxMode.Logs)
+                {
+                    HighlightMatches(text, @"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}", colorKey);
+                    HighlightMatches(text, @"\b(ERROR|FATAL|CRITICAL)\b", colorError);
+                    HighlightMatches(text, @"\b(WARN|WARNING)\b", colorWarn);
+                    HighlightMatches(text, @"\b(INFO|DEBUG|TRACE)\b", colorInfo);
+                    HighlightMatches(text, @"([a-zA-Z]:\\|/)[a-zA-Z0-9_./\\]+", colorString);
+                }
+            }
+            finally
+            {
+                this.Select(originalIndex, originalLength);
+                EndUpdate();
+            }
         }
 
         private void HighlightMatches(string text, string pattern, Color color)

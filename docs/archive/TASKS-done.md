@@ -39,3 +39,21 @@ and [per-trial data](../performance/M1-baseline.csv).
   four named tests were discovered and all four passed. The Release build
   succeeded with one pre-existing nullable warning in `ThemeRenderer.cs`.
   Updated Engineering, Context and the pull request checklist.
+- [x] **B2. Make Save As failure safe (F-09).** Worker 2. Added
+  `DocumentFileSaver.cs` with explicit saved, cancelled and failed outcomes
+  and a shared dirty-prompt decision. Updated `NotepadForm.cs` so Save and
+  Save As share one write path, update path, title, syntax mode and clean
+  state only after success, and never reopen the file after Save As.
+  Updated `CustomRichTextBox.cs` to clear stale syntax colors when the mode
+  returns to None and to restore redraw and selection on exceptions. Added
+  `DocumentFileSaverTests.cs` covering UTF-8 writes, locked-target failure
+  and retry, cancellation, Save path selection and dirty-prompt outcomes.
+  Ran restore, Release build and the detailed test command; all 16 tests
+  passed, including the 12 new `DocumentFileSaverTests` cases. Files
+  changed: `DamnSimple-WindowsNotepad/DocumentFileSaver.cs`,
+  `DamnSimple-WindowsNotepad/NotepadForm.cs`,
+  `DamnSimple-WindowsNotepad/CustomRichTextBox.cs`,
+  `DamnSimple_WindowsNotepad.Tests/DocumentFileSaverTests.cs`,
+  `docs/CONTEXT.md`, `docs/ROADMAP.md`, `CHANGELOG.md`, `docs/TASKS.md`,
+  `docs/archive/TASKS-done.md`. Full V3 on-screen matrix remains pending
+  in section V.

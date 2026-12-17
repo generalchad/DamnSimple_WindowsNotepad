@@ -74,8 +74,12 @@ printing ends. The print and preview dialogs share a `PrintDocument`.
 - **Edit.** A timer delays highlighting after typing. Changing syntax mode
   or theme can trigger it immediately. The UI thread scans the whole buffer,
   changes selections to color matches, then restores the selection.
-- **Save.** `FileSave` writes all text with `Encoding.UTF8`. Save As assigns
-  the target path, calls Save and then opens that path again.
+- **Save.** Save and Save As share one write operation, writing all text
+  with `Encoding.UTF8`. Save As asks for a path and writes there. Only
+  after a successful write do the document path, title, syntax mode and
+  clean state change; the file is not reopened, so selection and undo
+  history remain. Cancellation or a write error leaves the previous path,
+  dirty state and buffer intact and shows one error.
 - **Close.** After the dirty check succeeds, the form saves preferences.
   No document snapshot is written.
 
@@ -96,7 +100,6 @@ does not establish a working feature.
 | What can happen | Cause | Task |
 |---|---|---|
 | Dropping a file can lose unsaved edits. | The drop handler bypasses `CheckDirty`. | B1 |
-| Save As can replace edits with old disk contents after a write error. | Save reports no result to the caller, which reopens the destination unconditionally. | B2 |
 | A valid Go To line closes the dialog without moving the caret. | `ShowGoTo` ignores the result and `LineNumber`. | E1 |
 | Replace All can expand replacement tokens such as `$&` when Match case is off. | Only the case-insensitive branch uses regex replacement. | E2 |
 | Opening and coloring large files can block input. | Reading, setting text and recoloring run on the UI thread. | P1, P2 |

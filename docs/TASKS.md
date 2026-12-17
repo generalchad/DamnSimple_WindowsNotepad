@@ -1,9 +1,9 @@
 # TASKS
 
-**Next delivery is M1, fast startup with safe file handling.** P1, V1 and T1
-are complete; see the [archive](archive/TASKS-done.md) and the
+**Next delivery is M1, fast startup with safe file handling.** P1, V1, T1
+and B2 are complete; see the [archive](archive/TASKS-done.md) and the
 [M1 baseline](performance/M1-baseline.md). The first remaining assignments
-are B2 and S1. Work from the same starting revision. Do not wait for a
+are B1 and S1. Work from the same starting revision. Do not wait for a
 complete performance comparison to fix data loss.
 
 ## Worker assignments
@@ -11,10 +11,10 @@ complete performance comparison to fix data loss.
 | Worker | Start now | Continue in order | Owns |
 |---|---|---|---|
 | 1. Performance and verification | P1 and V1 complete | V3 after B1, V2 after S3c, S4 last | Release measurements, failure reproduction and evidence |
-| 2. File handling and UI | [B2](#b-protect-unsaved-work) | B1 → S2b → S3a → S3b → S3c | `NotepadForm.cs`, `Program.cs` and integration tests for these paths |
+| 2. File handling and UI | [B1](#b-protect-unsaved-work) | B1 → S2b → S3a → S3b → S3c | `NotepadForm.cs`, `Program.cs` and integration tests for these paths |
 | 3. Startup logic and tests | [S1](#s-start-directly-in-the-editor) | S1 → S2a → S3d | Test setup, launch decisions, history storage and deterministic tests |
 
-If only one worker is available, take B2, B1, S1, S2a, S2b, S3a, S3b,
+If only one worker is available, take B1, S1, S2a, S2b, S3a, S3b,
 S3c, S3d and S4 in order. Run V3 after B1 and V2 after S3c. Keep P2 and
 section E for M2. Do not start tabs, recovery, plugins or an editor rewrite
 in M1.
@@ -26,10 +26,11 @@ in M1.
   and owns the test project. The sibling test project is
   `DamnSimple_WindowsNotepad.Tests/DamnSimple_WindowsNotepad.Tests.csproj`,
   run with `dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build`.
-  B2 can start immediately and add its automated checks against that project.
-- **Integration.** B1 follows B2 because a failed Save As must stop a drop.
-  S2b needs B1 and S2a. S3a needs S1 and S2b. S3b needs S3a and the
-  recorded P1 local-file timing. S3c needs S3b. S3d can start once S3b
+  B2 is complete; B1 can start immediately and add its automated checks
+  against that project.
+- **Integration.** B1 builds on completed B2 because a failed Save As must
+  stop a drop. S2b needs B1 and S2a. S3a needs S1 and S2b. S3b needs S3a
+  and the recorded P1 local-file timing. S3c needs S3b. S3d can start once S3b
   exposes the completion path. S4 needs S3c, S3d, V2 and V3, plus V4 if
   print setup changes.
 - **Review.** Each worker names the revision, task ID, files changed,
@@ -93,30 +94,7 @@ Paths below are relative to [the application project](../DamnSimple-WindowsNotep
 
 ## B. Protect unsaved work
 
-- [ ] **B2. Make Save As failure safe (F-09). Worker 2, ready now.**
-  1. Trace `FileSave`, `FileSaveAs`, `CheckDirty` and every caller in
-     `NotepadForm.cs`. In a disposable build reproduce the
-     [locked destination case](TOOLS.md#4-reproducing-a-failed-save).
-     Capture the title, original path, dirty flag, contents and selection.
-  2. Give Save and Save As an explicit success, cancellation or failure
-     result. Write to a local candidate path. Keep the current UTF-8
-     behavior for now. Both commands should use the same write operation.
-  3. Only after success update the path, title, syntax mode and clean
-     state. Never call `OpenFile` merely to update highlighting. Preserve
-     selection and undo history. Show one write error. Keep the old path
-     and dirty buffer if the destination fails.
-  4. In `CheckDirty` let Yes proceed only on success. No permits discard.
-     Cancel aborts. Exercise New, Open and closing with an untitled dirty
-     buffer, cancelled Save As, locked existing target and successful retry.
-  5. With T1, add file tests using a temporary writable target and a target
-     opened for reading with read sharing only. Assert text on disk and
-     outcome. Cover cancel without showing a real dialog in the test.
-
-  **Done when** a failed Save As cannot load stale disk text, retarget a
-  future Save or authorize replacement. A successful Save As immediately
-  uses the new filename and syntax mode. Hand the UI cases to V3.
-
-- [ ] **B1. Guard file drops (F-10). Worker 2, after B2.**
+- [ ] **B1. Guard file drops (F-10). Worker 2, ready now.**
   1. Trace `FileOpen` and `NotepadForm_DragDrop`. Validate the drop data
      before prompting. Ignore empty lists and non-file data. Preserve the
      current one-document rule by considering only the first dropped path.
