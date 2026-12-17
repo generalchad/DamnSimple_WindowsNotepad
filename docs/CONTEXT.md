@@ -12,8 +12,9 @@ the view. Save writes plain text.
 ## 2. Current status
 
 The About dialog says 0.0.1. There are no local release tags at this baseline.
-The solution contains one application project and no test project. Startup
-opens an untitled document. No startup timings have been recorded here.
+The solution contains the application project and the sibling
+`DamnSimple_WindowsNotepad.Tests` xUnit test project. Startup opens an
+untitled document. No startup timings have been recorded here.
 
 ## 3. Architecture
 

@@ -9,7 +9,7 @@ For startup or editing speed, include before and after timings and first-key res
 
 ## Checklist
 
-- [ ] I ran the applicable checks in [Engineering](https://github.com/generalchad/DamnSimple_WindowsNotepad/blob/master/docs/ENGINEERING.md) and noted any gaps.
+- [ ] I ran the applicable checks in [Engineering](https://github.com/generalchad/DamnSimple_WindowsNotepad/blob/master/docs/ENGINEERING.md), including the Release build and `dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build`, and noted any gaps.
 - [ ] New logic has repeatable checks, including cancel and failure paths where applicable.
 - [ ] I checked keyboard focus and unsaved text for affected editor workflows.
 - [ ] I updated the relevant docs and the Unreleased section for user-visible changes.

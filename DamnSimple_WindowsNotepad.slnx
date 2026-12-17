@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="DamnSimple-WindowsNotepad/DamnSimple_WindowsNotepad.csproj" />
+  <Project Path="DamnSimple_WindowsNotepad.Tests/DamnSimple_WindowsNotepad.Tests.csproj" />
 </Solution>

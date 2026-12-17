@@ -1,9 +1,9 @@
 # TASKS
 
-**Next delivery is M1, fast startup with safe file handling.** P1 and V1 are
-complete; see the [archive](archive/TASKS-done.md) and the
+**Next delivery is M1, fast startup with safe file handling.** P1, V1 and T1
+are complete; see the [archive](archive/TASKS-done.md) and the
 [M1 baseline](performance/M1-baseline.md). The first remaining assignments
-are B2 and T1. Work from the same starting revision. Do not wait for a
+are B2 and S1. Work from the same starting revision. Do not wait for a
 complete performance comparison to fix data loss.
 
 ## Worker assignments
@@ -12,9 +12,9 @@ complete performance comparison to fix data loss.
 |---|---|---|---|
 | 1. Performance and verification | P1 and V1 complete | V3 after B1, V2 after S3c, S4 last | Release measurements, failure reproduction and evidence |
 | 2. File handling and UI | [B2](#b-protect-unsaved-work) | B1 → S2b → S3a → S3b → S3c | `NotepadForm.cs`, `Program.cs` and integration tests for these paths |
-| 3. Startup logic and tests | [T1](#t-test-setup) | S1 → S2a → S3d | Test setup, launch decisions, history storage and deterministic tests |
+| 3. Startup logic and tests | [S1](#s-start-directly-in-the-editor) | S1 → S2a → S3d | Test setup, launch decisions, history storage and deterministic tests |
 
-If only one worker is available, take T1, B2, B1, S1, S2a, S2b, S3a, S3b,
+If only one worker is available, take B2, B1, S1, S2a, S2b, S3a, S3b,
 S3c, S3d and S4 in order. Run V3 after B1 and V2 after S3c. Keep P2 and
 section E for M2. Do not start tabs, recovery, plugins or an editor rewrite
 in M1.
@@ -23,8 +23,10 @@ in M1.
 
 - **First checkpoint.** Worker 1 recorded the baseline revision and fixtures.
   Worker 2 owns the form throughout M1. Worker 3 alone edits the solution
-  and creates the test project. B2 can start immediately. Add its automated
-  checks against T1 once the test project is available.
+  and owns the test project. The sibling test project is
+  `DamnSimple_WindowsNotepad.Tests/DamnSimple_WindowsNotepad.Tests.csproj`,
+  run with `dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build`.
+  B2 can start immediately and add its automated checks against that project.
 - **Integration.** B1 follows B2 because a failed Save As must stop a drop.
   S2b needs B1 and S2a. S3a needs S1 and S2b. S3b needs S3a and the
   recorded P1 local-file timing. S3c needs S3b. S3d can start once S3b
@@ -89,31 +91,6 @@ Paths below are relative to [the application project](../DamnSimple-WindowsNotep
   survives a pending pass, stale colors cannot reach a different file and
   timings show the effect with highlighting on and off.
 
-## T. Test setup
-
-- [ ] **T1. Add a repeatable test command. Worker 3, ready now.**
-  1. From the repository root, create a sibling `DamnSimple_WindowsNotepad.Tests`
-     xUnit project with the .NET 10 SDK. Target `net10.0-windows`, reference
-     the active application project and add it to the existing `.slnx`.
-     Keep all test dependencies in the test project. Expose internal logic
-     to the test assembly only where needed.
-  2. Replace the template test with a check of the existing
-     `AppSettingsData` accessors. Toggle dark mode and word wrap independently.
-     Verify one flag survives changes to the other. Do not call
-     `AppSettings.Save` against the real executable directory.
-  3. Provide a unique temporary directory per file test. Dispose streams
-     before cleanup and remove only files created by that test. Do not
-     require a desktop, network drive, printer, access changes or sleeps.
-  4. Run restore, Release build and
-     `dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build`.
-     Confirm discovery by checking the named test ran. Confirm the Release
-     publish still contains only application dependencies.
-
-  **Done when** the test passes from a clean build. Give Worker 2 the project
-  path and command. Update [Engineering](ENGINEERING.md#1-setup-and-commands),
-  [Context](CONTEXT.md#2-current-status) and the pull request checklist to
-  reflect the new test command.
-
 ## B. Protect unsaved work
 
 - [ ] **B2. Make Save As failure safe (F-09). Worker 2, ready now.**
@@ -161,7 +138,7 @@ The following division of work keeps file selection, storage and UI behavior
 independently testable. S2a and S2b implement the preference. S3a–S3d
 integrate and verify it.
 
-- [ ] **S1. Test the launch decision (F-02–F-05). Worker 3, after T1.**
+- [ ] **S1. Test the launch decision (F-02–F-05). Worker 3, ready now.**
   1. In a new `StartupDecision.cs` inside the app project, express the
      requested path, blank preference and remembered path as inputs.
      Return an explicit request, automatic reopen or untitled target.

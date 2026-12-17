@@ -11,15 +11,17 @@ Run from the repository root in PowerShell on Windows with the .NET 10 SDK.
 dotnet --list-sdks
 dotnet restore .\DamnSimple_WindowsNotepad.slnx
 dotnet build .\DamnSimple_WindowsNotepad.slnx -c Release --no-restore
+dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build
 git diff --check
 git diff --cached --check
 ```
 
 For application changes, build and exercise the affected paths with scratch
-files. Record any warnings, failures and checks still pending. The solution
-has no automated tests yet. A successful build alone says nothing about
-keyboard focus, preservation of edits or speed. When tests are added, run
-them and record the command here.
+files. Record any warnings, failures and checks still pending. The sibling
+`DamnSimple_WindowsNotepad.Tests` project holds automated xUnit tests; run it
+with `dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build`
+alongside the scratch-file checks. A successful build or test run alone says
+nothing about keyboard focus, preservation of edits or speed.
 
 For documentation changes, review new files as well as the diff. Check
 links, anchors, commands, task IDs and feature status against the tree.

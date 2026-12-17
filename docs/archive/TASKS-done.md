@@ -29,3 +29,13 @@ and [per-trial data](../performance/M1-baseline.csv).
   and dark mode after relaunch. Observed baseline Save As reloaded the file
   and reset the caret to index 0, so typing `d` afterward produced `dabc`;
   tracked in B2.
+- [x] **T1. Add a repeatable test command.** Worker 3. Added the sibling
+  xUnit project `DamnSimple_WindowsNotepad.Tests/DamnSimple_WindowsNotepad.Tests.csproj`
+  to `DamnSimple_WindowsNotepad.slnx`, exposed internals to the test assembly
+  and added `TempTestDirectory` plus `AppSettingsDataTests`. Ran
+  `dotnet restore .\DamnSimple_WindowsNotepad.slnx`,
+  `dotnet build .\DamnSimple_WindowsNotepad.slnx -c Release --no-restore` and
+  `dotnet test .\DamnSimple_WindowsNotepad.slnx -c Release --no-build --logger "console;verbosity=detailed"`;
+  four named tests were discovered and all four passed. The Release build
+  succeeded with one pre-existing nullable warning in `ThemeRenderer.cs`.
+  Updated Engineering, Context and the pull request checklist.

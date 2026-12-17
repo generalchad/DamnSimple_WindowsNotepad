@@ -14,4 +14,8 @@
     <Content Include="DSWN-Logo.ico" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="DamnSimple_WindowsNotepad.Tests" />
+  </ItemGroup>
+
 </Project>
