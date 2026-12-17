@@ -7,3 +7,25 @@ unique so `git log --grep='(B1)'` can find an implementation later.
 
 No numbered work items predate this register. See the
 [progress log](ROADMAP-progress-log.md) for earlier changes.
+
+## 2026-12-17
+
+Baseline revision `2234504` (`2234504b9bef35386396a538982a37e2615eec93`),
+version `0.0.1`. Evidence: [M1 baseline report](../performance/M1-baseline.md)
+and [per-trial data](../performance/M1-baseline.csv).
+
+- [x] **P1. Establish the baseline (F-01, F-07, F-08).** Worker 1.
+  Recorded sanitized setup, fixture sizes and hashes, 120 trials and summary
+  tables for DSN and Notepad++. DSN blank warm launch median 282.40 ms
+  (p95 294.90 ms) versus Notepad++ 379.38 ms (p95 392.10 ms). DSN
+  `sample.log` open with highlighting off median 1898.40 ms; highlighting
+  on hung past 15 s in 0/2 trials. Save wrote 10,500,003 bytes for the
+  10,750,000-byte CRLF input. Proposed S3b automatic reopen deadline:
+  500 ms. Retained follow-ups: post-reboot cold launch, Windows Notepad in
+  an isolated disposable account, and large-log highlighting in P2/M2.
+- [x] **V1. Current build, with P1.** Worker 1. Verified focus on
+  `RICHEDIT50W` without a click, exact `abc` text, dirty marker, Ctrl+S,
+  close Cancel, Ctrl+O, and persistence of word wrap, syntax highlighting
+  and dark mode after relaunch. Observed baseline Save As reloaded the file
+  and reset the caret to index 0, so typing `d` afterward produced `dabc`;
+  tracked in B2.

@@ -1,33 +1,35 @@
 # TASKS
 
-**Next delivery is M1, fast startup with safe file handling.** The first
-three assignments are P1, B2 and T1. Work from the same starting revision.
-P1 measures the unchanged executable while the other workers prepare their
-changes. Do not wait for a complete performance comparison to fix data loss.
+**Next delivery is M1, fast startup with safe file handling.** P1 and V1 are
+complete; see the [archive](archive/TASKS-done.md) and the
+[M1 baseline](performance/M1-baseline.md). The first remaining assignments
+are B2 and T1. Work from the same starting revision. Do not wait for a
+complete performance comparison to fix data loss.
 
 ## Worker assignments
 
 | Worker | Start now | Continue in order | Owns |
 |---|---|---|---|
-| 1. Performance and verification | [P1](#p-speed) and V1 | V3 after B1, V2 after S3c, S4 last | Release measurements, failure reproduction and evidence |
+| 1. Performance and verification | P1 and V1 complete | V3 after B1, V2 after S3c, S4 last | Release measurements, failure reproduction and evidence |
 | 2. File handling and UI | [B2](#b-protect-unsaved-work) | B1 → S2b → S3a → S3b → S3c | `NotepadForm.cs`, `Program.cs` and integration tests for these paths |
 | 3. Startup logic and tests | [T1](#t-test-setup) | S1 → S2a → S3d | Test setup, launch decisions, history storage and deterministic tests |
 
-If only one worker is available, capture the P1 baseline and V1, then take
-T1, B2, B1, S1, S2a, S2b, S3a, S3b, S3c, S3d and S4 in order. Run V3 after
-B1 and V2 after S3c. Keep P2 and section E for M2. Do not start tabs,
-recovery, plugins or an editor rewrite in M1.
+If only one worker is available, take T1, B2, B1, S1, S2a, S2b, S3a, S3b,
+S3c, S3d and S4 in order. Run V3 after B1 and V2 after S3c. Keep P2 and
+section E for M2. Do not start tabs, recovery, plugins or an editor rewrite
+in M1.
 
 ### Handoffs
 
-- **First checkpoint.** Worker 1 records the baseline revision and fixtures.
+- **First checkpoint.** Worker 1 recorded the baseline revision and fixtures.
   Worker 2 owns the form throughout M1. Worker 3 alone edits the solution
   and creates the test project. B2 can start immediately. Add its automated
   checks against T1 once the test project is available.
 - **Integration.** B1 follows B2 because a failed Save As must stop a drop.
-  S2b needs B1 and S2a. S3a needs S1 and S2b. S3b needs S3a and P1's
-  local-file timing. S3c needs S3b. S3d can start once S3b exposes the
-  completion path. S4 needs S3c, S3d, V2 and V3, plus V4 if print setup changes.
+  S2b needs B1 and S2a. S3a needs S1 and S2b. S3b needs S3a and the
+  recorded P1 local-file timing. S3c needs S3b. S3d can start once S3b
+  exposes the completion path. S4 needs S3c, S3d, V2 and V3, plus V4 if
+  print setup changes.
 - **Review.** Each worker names the revision, task ID, files changed,
   commands run, results and remaining checks. Keep test classes in separate
   files. When reconciling shared docs, preserve other workers' task updates.
@@ -79,32 +81,6 @@ Paths below are relative to [the application project](../DamnSimple-WindowsNotep
   Check links and verify current claims against the active project.
 
 ## P. Speed
-
-- [ ] **P1. Establish the baseline (F-01, F-07, F-08). Worker 1, ready now.**
-  1. Record `git rev-parse HEAD` before any application edits. Build that
-     revision in isolation using [Tools](TOOLS.md#1-local-tooling-and-scratch-files).
-     Preserve the executable, generated samples and hashes for S4. Do not
-     switch another worker's checkout or time `dotnet run`.
-  2. Run V1 and the [timing procedure](TOOLS.md#2-measuring-speed). Collect
-     blank launch, Ctrl+O to first edit for the small sample, log and long
-     line, typing after the highlighting delay, scroll, Find, Save, idle CPU,
-     memory and exit. Add a unique final line to the search copy only.
-  3. Compare blank launch and small-file open on Windows Notepad and
-     Notepad++ using isolated profiles or a disposable Windows account.
-     Record unavailable editors and unsupported cases explicitly. Do not
-     change a user's default editor, session or saved preferences.
-  4. Put the setup and summary in `docs/performance/M1-baseline.md` and
-     sanitized per-trial data in `docs/performance/M1-baseline.csv`. Include
-     editor/version, scenario, file bytes, trial, cold/warm, elapsed ms,
-     marker retained and failure reason. Keep failed trials in the data.
-  5. Give Worker 2 a proposed automatic reopen deadline based on the warm
-     local sample, with the measurement and rationale. Separate time spent
-     selecting a file in a dialog from actual loading. If the result is too
-     noisy, repeat with an automated input source before choosing a deadline.
-
-  **Done when** another worker can regenerate the samples, reproduce the
-  measurements and recompute the summary. No timings may be inferred from
-  code inspection. Retain unresolved comparisons as explicit follow-ups.
 
 - [ ] **P2. Bound highlighting work (F-06, F-07). M2, after S4.**
   Profile `ApplySyntaxHighlighting` on a log, a long line and a plain text
@@ -262,8 +238,9 @@ integrate and verify it.
   Check title, syntax mode, clean state before typing and dirty state after.
   File associations and registry changes are outside this task.
 
-- [ ] **S3b. Bound automatic reopen (F-04). Worker 2, after S3a and P1.**
-  1. Use the recorded P1 deadline for an automatic read. Keep path probes,
+- [ ] **S3b. Bound automatic reopen (F-04). Worker 2, after S3a.**
+  1. Use the [recorded P1 deadline](performance/M1-baseline.md#proposed-automatic-reopen-deadline-for-s3b)
+     for an automatic read. Keep path probes,
      existence checks and slow disk reads off the UI thread. Use one read
      per request. Handle a missing file, locked file, directory and
      inaccessible drive without a blocking dialog.
@@ -356,14 +333,12 @@ integrate and verify it.
 ## V. On-screen checks
 
 Worker 1 records the candidate revision, setup, observed behavior and
-pass or fail for each row. All checks below are pending. Use disposable
-files A and B with distinct first lines, plus an unavailable path C. Use an
-isolated profile. Never test a failed save with a user's original file.
+pass or fail for each row. V1 is complete in the
+[archive](archive/TASKS-done.md). All checks below are pending. Use
+disposable files A and B with distinct first lines, plus an unavailable
+path C. Use an isolated profile. Never test a failed save with a user's
+original file.
 
-- [ ] **V1. Current build, with P1.** Launch without a click and type `abc`.
-  Check focus, exact text, dirty marker, Ctrl+S, Ctrl+O and Cancel on close.
-  Toggle dark mode, wrapping and highlighting. Close and verify persisted
-  preferences. Record the existing behavior even if a later task will fix it.
 - [ ] **V2. Startup, after S3c.** Run each row below with a fresh process.
   Reset history to the stated value between trials. Type `x` immediately
   when the editor appears, then `y` after loading and highlighting settle.
