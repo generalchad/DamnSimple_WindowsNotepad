@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a workflow or improvement for Damn Simple Notepad.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/generalchad/DamnSimple_WindowsNotepad/blob/master/docs/ROADMAP.md) and existing issues first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the current steps and what slows you down.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should DSN do?
+      description: Include the shortest useful workflow and any matching roadmap ID.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: How do you handle this today?
+      description: Include other editors, shortcuts or workarounds and any expected effect on startup or typing speed.

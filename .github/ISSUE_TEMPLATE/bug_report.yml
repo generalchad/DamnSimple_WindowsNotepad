@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a problem with Damn Simple Notepad.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check existing issues first. Use [private reporting](https://github.com/generalchad/DamnSimple_WindowsNotepad/blob/master/SECURITY.md) for security issues.
+        Remove private text and paths from examples and screenshots.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce with a disposable file
+      description: Include the launch method and what happened to the first keystroke or unsaved text.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DSN commit or Help > About version
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      description: Run winver to check.
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: File and performance details
+      description: Include size, extension, storage type, word wrap, highlighting, timings and whether this was the first launch after a reboot.
